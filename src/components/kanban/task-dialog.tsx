@@ -524,6 +524,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                       <div className="space-y-2">
                         <FormLabel>Bắt đầu</FormLabel>
                         <div className="border p-3 rounded-md space-y-4">
+                          <div className="grid grid-cols-2 gap-4">
                             <FormField
                               control={form.control}
                               name="startDate"
@@ -570,15 +571,17 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                 </FormItem>
                               )}
                             />
+                          </div>
                         </div>
                       </div>
                       <div className="space-y-2">
                         <FormLabel>Kết thúc</FormLabel>
                         <div className="border p-3 rounded-md space-y-4">
-                           <FormField
-                              control={form.control}
-                              name="endDate"
-                              render={({ field }) => (
+                           <div className="grid grid-cols-2 gap-4">
+                            <FormField
+                                control={form.control}
+                                name="endDate"
+                                render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Ngày</FormLabel>
                                     <Popover>
@@ -596,15 +599,15 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                     </Popover>
                                     <FormMessage />
                                 </FormItem>
-                              )}
+                                )}
                             />
                             <FormField
-                              control={form.control}
-                              name="endTime"
-                              render={({ field }) => (
+                                control={form.control}
+                                name="endTime"
+                                render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Giờ</FormLabel>
-                                     <Popover>
+                                        <Popover>
                                         <PopoverTrigger asChild>
                                             <FormControl>
                                                 <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
@@ -619,8 +622,9 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                     </Popover>
                                     <FormMessage />
                                 </FormItem>
-                              )}
+                                )}
                             />
+                           </div>
                         </div>
                       </div>
                     </div>
@@ -733,103 +737,107 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                           <div className="space-y-2">
                                             <h4 className="text-xs font-medium text-muted-foreground">Bắt đầu</h4>
                                             <div className="border p-3 rounded-md space-y-4">
-                                              <FormField
-                                                control={form.control}
-                                                name={`subtasks.${index}.startDate`}
-                                                render={({ field }) => (
+                                               <div className="grid grid-cols-2 gap-4">
+                                                <FormField
+                                                    control={form.control}
+                                                    name={`subtasks.${index}.startDate`}
+                                                    render={({ field }) => (
+                                                        <FormItem>
+                                                        <FormLabel>Ngày</FormLabel>
+                                                            <Popover>
+                                                                <PopoverTrigger asChild>
+                                                                    <FormControl>
+                                                                        <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
+                                                                            <Calendar className="mr-2 h-4 w-4" />
+                                                                            {field.value || <span>Chọn ngày</span>}
+                                                                        </Button>
+                                                                    </FormControl>
+                                                                </PopoverTrigger>
+                                                                <PopoverContent className="w-auto p-0">
+                                                                    <DatePicker value={field.value} onChange={field.onChange} />
+                                                                </PopoverContent>
+                                                            </Popover>
+                                                            <FormMessage />
+                                                        </FormItem>
+                                                    )}
+                                                />
+                                                <FormField
+                                                    control={form.control}
+                                                    name={`subtasks.${index}.startTime`}
+                                                    render={({ field }) => (
                                                     <FormItem>
-                                                      <FormLabel>Ngày</FormLabel>
+                                                        <FormLabel>Giờ</FormLabel>
                                                         <Popover>
                                                             <PopoverTrigger asChild>
                                                                 <FormControl>
                                                                     <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
-                                                                        <Calendar className="mr-2 h-4 w-4" />
-                                                                        {field.value || <span>Chọn ngày</span>}
+                                                                        <Clock className="mr-2 h-4 w-4" />
+                                                                        {field.value || <span>Chọn giờ</span>}
                                                                     </Button>
                                                                 </FormControl>
                                                             </PopoverTrigger>
                                                             <PopoverContent className="w-auto p-0">
-                                                                <DatePicker value={field.value} onChange={field.onChange} />
+                                                                <TimePicker value={field.value} onChange={field.onChange} />
                                                             </PopoverContent>
                                                         </Popover>
                                                         <FormMessage />
                                                     </FormItem>
-                                                )}
-                                              />
-                                              <FormField
-                                                control={form.control}
-                                                name={`subtasks.${index}.startTime`}
-                                                render={({ field }) => (
-                                                  <FormItem>
-                                                    <FormLabel>Giờ</FormLabel>
-                                                    <Popover>
-                                                        <PopoverTrigger asChild>
-                                                            <FormControl>
-                                                                <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
-                                                                    <Clock className="mr-2 h-4 w-4" />
-                                                                    {field.value || <span>Chọn giờ</span>}
-                                                                </Button>
-                                                            </FormControl>
-                                                        </PopoverTrigger>
-                                                        <PopoverContent className="w-auto p-0">
-                                                            <TimePicker value={field.value} onChange={field.onChange} />
-                                                        </PopoverContent>
-                                                    </Popover>
-                                                    <FormMessage />
-                                                  </FormItem>
-                                                )}
-                                              />
+                                                    )}
+                                                />
+                                               </div>
                                             </div>
                                           </div>
                                           <div className="space-y-2">
                                             <h4 className="text-xs font-medium text-muted-foreground">Kết thúc</h4>
                                             <div className="border p-3 rounded-md space-y-4">
-                                              <FormField
-                                                control={form.control}
-                                                name={`subtasks.${index}.endDate`}
-                                                render={({ field }) => (
+                                               <div className="grid grid-cols-2 gap-4">
+                                                <FormField
+                                                    control={form.control}
+                                                    name={`subtasks.${index}.endDate`}
+                                                    render={({ field }) => (
+                                                        <FormItem>
+                                                            <FormLabel>Ngày</FormLabel>
+                                                            <Popover>
+                                                                <PopoverTrigger asChild>
+                                                                    <FormControl>
+                                                                        <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
+                                                                            <Calendar className="mr-2 h-4 w-4" />
+                                                                            {field.value || <span>Chọn ngày</span>}
+                                                                        </Button>
+                                                                    </FormControl>
+                                                                </PopoverTrigger>
+                                                                <PopoverContent className="w-auto p-0">
+                                                                    <DatePicker value={field.value} onChange={field.onChange} />
+                                                                </PopoverContent>
+                                                            </Popover>
+                                                            <FormMessage />
+                                                        </FormItem>
+                                                    )}
+                                                />
+                                                <FormField
+                                                    control={form.control}
+                                                    name={`subtasks.${index}.endTime`}
+                                                    render={({ field }) => (
                                                     <FormItem>
-                                                        <FormLabel>Ngày</FormLabel>
+                                                        <FormLabel>Giờ</FormLabel>
                                                         <Popover>
                                                             <PopoverTrigger asChild>
                                                                 <FormControl>
                                                                     <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
-                                                                        <Calendar className="mr-2 h-4 w-4" />
-                                                                        {field.value || <span>Chọn ngày</span>}
+                                                                        <Clock className="mr-2 h-4 w-4" />
+                                                                        {field.value || <span>Chọn giờ</span>}
                                                                     </Button>
                                                                 </FormControl>
                                                             </PopoverTrigger>
                                                             <PopoverContent className="w-auto p-0">
-                                                                <DatePicker value={field.value} onChange={field.onChange} />
+                                                                <TimePicker value={field.value} onChange={field.onChange} />
                                                             </PopoverContent>
                                                         </Popover>
                                                         <FormMessage />
                                                     </FormItem>
-                                                )}
-                                              />
-                                              <FormField
-                                                control={form.control}
-                                                name={`subtasks.${index}.endTime`}
-                                                render={({ field }) => (
-                                                  <FormItem>
-                                                      <FormLabel>Giờ</FormLabel>
-                                                    <Popover>
-                                                        <PopoverTrigger asChild>
-                                                            <FormControl>
-                                                                <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
-                                                                    <Clock className="mr-2 h-4 w-4" />
-                                                                    {field.value || <span>Chọn giờ</span>}
-                                                                </Button>
-                                                            </FormControl>
-                                                        </PopoverTrigger>
-                                                        <PopoverContent className="w-auto p-0">
-                                                            <TimePicker value={field.value} onChange={field.onChange} />
-                                                        </PopoverContent>
-                                                    </Popover>
-                                                    <FormMessage />
-                                                  </FormItem>
-                                                )}
-                                              />
+                                                    )}
+                                                />
+                                               </div>
                                             </div>
                                           </div>
                                         </div>
