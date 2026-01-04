@@ -345,7 +345,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
               startDate: st.startDate ? formatDateForPicker(st.startDate) : '',
               startTime: st.startDate ? formatTimeForPicker(st.startDate) : '',
               endDate: st.endDate ? formatDateForPicker(st.endDate) : '',
-              endTime: st.endDate ? formatTimeForPicker(st.endDate) : '',
+              endTime: st.endTime ? formatTimeForPicker(st.endDate) : '',
               attachments: st.attachments || [],
             };
           }),
@@ -875,15 +875,3 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
     </Dialog>
   );
 }
-
-    
-
-    
-
-
-
-    
-
-    
-
-    
