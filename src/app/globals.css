@@ -102,4 +102,8 @@
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--sidebar-accent) / 0.8);
   }
+
+  .time-input::-webkit-calendar-picker-indicator {
+    display: none;
+  }
 }

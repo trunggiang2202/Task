@@ -376,7 +376,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                 <FormItem>
                                   <FormLabel>Giờ</FormLabel>
                                   <FormControl>
-                                      <Input type="time" {...field} className="w-32 bg-primary/5"/>
+                                      <Input type="time" {...field} className="w-32 bg-primary/5 time-input"/>
                                     </FormControl>
                                   <FormMessage />
                                 </FormItem>
@@ -409,7 +409,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                 <FormItem>
                                   <FormLabel>Giờ</FormLabel>
                                   <FormControl>
-                                      <Input type="time" {...field} className="w-32 bg-primary/5"/>
+                                      <Input type="time" {...field} className="w-32 bg-primary/5 time-input"/>
                                     </FormControl>
                                   <FormMessage />
                                 </FormItem>
@@ -544,7 +544,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                                 render={({ field }) => (
                                                   <FormItem>
                                                     <FormControl>
-                                                      <Input type="time" {...field} className="w-32 bg-primary/5" />
+                                                      <Input type="time" {...field} className="w-32 bg-primary/5 time-input" />
                                                     </FormControl>
                                                     <FormMessage />
                                                   </FormItem>
@@ -573,7 +573,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                                 render={({ field }) => (
                                                   <FormItem>
                                                     <FormControl>
-                                                      <Input type="time" {...field} className="w-32 bg-primary/5" />
+                                                      <Input type="time" {...field} className="w-32 bg-primary/5 time-input" />
                                                     </FormControl>
                                                     <FormMessage />
                                                   </FormItem>
