@@ -17,15 +17,154 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Plus, Trash2, Paperclip, X } from 'lucide-react';
+import { Plus, Trash2, Paperclip, X, Clock, Calendar } from 'lucide-react';
 import type { Task, Subtask, Attachment } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
 import { format, isAfter, isBefore, parse } from 'date-fns';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import Image from 'next/image';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from '@/lib/utils';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { ScrollArea } from '@/components/ui/scroll-area';
+
+// Time Picker Component
+const TimePicker = ({ value, onChange }: { value: string; onChange: (value: string) => void }) => {
+  const [hour, min, period] = value.split(/:| /);
+  const hourRef = useRef<HTMLDivElement>(null);
+  const minRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Scroll to the selected hour
+    const selectedHourEl = hourRef.current?.querySelector(`[data-hour="${hour}"]`);
+    if (selectedHourEl) {
+      selectedHourEl.scrollIntoView({ block: 'center' });
+    }
+    // Scroll to the selected minute
+    const selectedMinEl = minRef.current?.querySelector(`[data-minute="${min}"]`);
+    if (selectedMinEl) {
+      selectedMinEl.scrollIntoView({ block: 'center' });
+    }
+  }, [value, hour, min]);
+
+  const hours = Array.from({ length: 12 }, (_, i) => (i + 1).toString().padStart(2, '0'));
+  const minutes = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
+
+  return (
+    <div className="flex items-center gap-2">
+      <ScrollArea className="h-48 w-20 rounded-md border">
+        <div ref={hourRef} className="p-2">
+          {hours.map((h) => (
+            <Button
+              key={h}
+              variant={h === hour ? 'default' : 'ghost'}
+              className="w-full justify-center"
+              data-hour={h}
+              onClick={() => onChange(`${h}:${min} ${period}`)}
+            >
+              {h}
+            </Button>
+          ))}
+        </div>
+      </ScrollArea>
+      <ScrollArea className="h-48 w-20 rounded-md border">
+        <div ref={minRef} className="p-2">
+          {minutes.map((m) => (
+            <Button
+              key={m}
+              variant={m === min ? 'default' : 'ghost'}
+              className="w-full justify-center"
+              data-minute={m}
+              onClick={() => onChange(`${hour}:${m} ${period}`)}
+            >
+              {m}
+            </Button>
+          ))}
+        </div>
+      </ScrollArea>
+      <div className="flex flex-col gap-2">
+        <Button
+          variant={period === 'AM' ? 'default' : 'ghost'}
+          className="w-full"
+          onClick={() => onChange(`${hour}:${min} AM`)}
+        >
+          SA
+        </Button>
+        <Button
+          variant={period === 'PM' ? 'default' : 'ghost'}
+          className="w-full"
+          onClick={() => onChange(`${hour}:${min} PM`)}
+        >
+          CH
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+// Date Picker Component
+const DatePicker = ({ value, onChange }: { value: string; onChange: (value: string) => void }) => {
+    const [day, month, year] = value ? value.split('-').map(Number) : [new Date().getDate(), new Date().getMonth() + 1, new Date().getFullYear()];
+    const dayRef = useRef<HTMLDivElement>(null);
+    const monthRef = useRef<HTMLDivElement>(null);
+    const yearRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const scrollTo = (ref: React.RefObject<HTMLDivElement>, selector: string) => {
+            const el = ref.current?.querySelector(selector);
+            if (el) {
+                el.scrollIntoView({ block: 'center' });
+            }
+        };
+        if (day) scrollTo(dayRef, `[data-day="${day}"]`);
+        if (month) scrollTo(monthRef, `[data-month="${month}"]`);
+        if (year) scrollTo(yearRef, `[data-year="${year}"]`);
+    }, [value, day, month, year]);
+    
+    const currentYear = new Date().getFullYear();
+    const days = Array.from({ length: 31 }, (_, i) => i + 1);
+    const months = Array.from({ length: 12 }, (_, i) => i + 1);
+    const years = Array.from({ length: 21 }, (_, i) => currentYear - 10 + i);
+
+    const handleSelect = (newVal: { day?: number; month?: number; year?: number }) => {
+        const newDay = (newVal.day || day).toString().padStart(2, '0');
+        const newMonth = (newVal.month || month).toString().padStart(2, '0');
+        const newYear = newVal.year || year;
+        onChange(`${newDay}-${newMonth}-${newYear}`);
+    };
+
+    return (
+        <div className="flex items-center gap-2">
+            <ScrollArea className="h-48 w-24 rounded-md border">
+                <div ref={dayRef} className="p-2">
+                    {days.map((d) => (
+                        <Button key={d} variant={d === day ? 'default' : 'ghost'} className="w-full justify-center" data-day={d} onClick={() => handleSelect({ day: d })}>
+                            {d}
+                        </Button>
+                    ))}
+                </div>
+            </ScrollArea>
+            <ScrollArea className="h-48 w-24 rounded-md border">
+                <div ref={monthRef} className="p-2">
+                    {months.map((m) => (
+                        <Button key={m} variant={m === month ? 'default' : 'ghost'} className="w-full justify-center" data-month={m} onClick={() => handleSelect({ month: m })}>
+                            Tháng {m}
+                        </Button>
+                    ))}
+                </div>
+            </ScrollArea>
+            <ScrollArea className="h-48 w-24 rounded-md border">
+                <div ref={yearRef} className="p-2">
+                    {years.map((y) => (
+                        <Button key={y} variant={y === year ? 'default' : 'ghost'} className="w-full justify-center" data-year={y} onClick={() => handleSelect({ year: y })}>
+                            {y}
+                        </Button>
+                    ))}
+                </div>
+            </ScrollArea>
+        </div>
+    );
+};
 
 
 const attachmentSchema = z.object({
@@ -48,7 +187,27 @@ const parseDateTime = (dateStr: string, timeStr: string) => {
     if (!dateStr || !timeStr) return null;
     try {
         const [day, month, year] = dateStr.split('-').map(Number);
-        const [hour, minute] = timeStr.split(':').map(Number);
+        
+        let hour = 0;
+        let minute = 0;
+
+        if (timeStr.includes(' ')) { // 12-hour format with AM/PM
+            const [time, period] = timeStr.split(' ');
+            const [h, m] = time.split(':').map(Number);
+            hour = h;
+            minute = m;
+            if (period.toUpperCase() === 'PM' && hour < 12) {
+                hour += 12;
+            }
+            if (period.toUpperCase() === 'AM' && hour === 12) {
+                hour = 0;
+            }
+        } else { // 24-hour format
+             const [h, m] = timeStr.split(':').map(Number);
+             hour = h;
+             minute = m;
+        }
+
         return new Date(year, month - 1, day, hour, minute);
     } catch {
         return null;
@@ -59,9 +218,9 @@ const taskSchema = z.object({
   title: z.string().min(3, 'Nhiệm vụ phải có ít nhất 3 ký tự.'),
   description: z.string().optional(),
   startDate: z.string().regex(/^\d{2}-\d{2}-\d{4}$/, "Định dạng ngày phải là DD-MM-YYYY"),
-  startTime: z.string().regex(/^\d{2}:\d{2}$/, "Định dạng giờ phải là HH:MM"),
+  startTime: z.string(),
   endDate: z.string().regex(/^\d{2}-\d{2}-\d{4}$/, "Định dạng ngày phải là DD-MM-YYYY"),
-  endTime: z.string().regex(/^\d{2}:\d{2}$/, "Định dạng giờ phải là HH:MM"),
+  endTime: z.string(),
   subtasks: z.array(subtaskSchema).optional(),
 }).refine(data => {
     const startDateTime = parseDateTime(data.startDate, data.startTime);
@@ -137,6 +296,9 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
   const [activeTab, setActiveTab] = useState('task');
   const [isTaskTabValid, setIsTaskTabValid] = useState(false);
 
+  const formatTimeForPicker = (date: Date) => format(date, 'hh:mm a');
+  const formatDateForPicker = (date: Date) => format(date, 'dd-MM-yyyy');
+
   const form = useForm<TaskFormData>({
     resolver: zodResolver(taskSchema),
     defaultValues: {
@@ -144,8 +306,8 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
       description: '',
       startDate: '',
       endDate: '',
-      startTime: '09:00',
-      endTime: '17:00',
+      startTime: '09:00 AM',
+      endTime: '05:00 PM',
       subtasks: [],
     },
     mode: 'onChange', // Validate on change to disable/enable button
@@ -164,18 +326,18 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
         form.reset({
           title: taskToEdit.title,
           description: taskToEdit.description || '',
-          startDate: format(taskToEdit.startDate, 'dd-MM-yyyy'),
-          startTime: format(taskToEdit.startDate, 'HH:mm'),
-          endDate: format(taskToEdit.endDate, 'dd-MM-yyyy'),
-          endTime: format(taskToEdit.endDate, 'HH:mm'),
+          startDate: formatDateForPicker(taskToEdit.startDate),
+          startTime: formatTimeForPicker(taskToEdit.startDate),
+          endDate: formatDateForPicker(taskToEdit.endDate),
+          endTime: formatTimeForPicker(taskToEdit.endDate),
           subtasks: taskToEdit.subtasks.map(st => {
             return {
               title: st.title,
               description: st.description || '',
-              startDate: st.startDate ? format(st.startDate, 'dd-MM-yyyy') : '',
-              startTime: st.startDate ? format(st.startDate, 'HH:mm') : '',
-              endDate: st.endDate ? format(st.endDate, 'dd-MM-yyyy') : '',
-              endTime: st.endDate ? format(st.endDate, 'HH:mm') : '',
+              startDate: st.startDate ? formatDateForPicker(st.startDate) : '',
+              startTime: st.startDate ? formatTimeForPicker(st.startDate) : '09:00 AM',
+              endDate: st.endDate ? formatDateForPicker(st.endDate) : '',
+              endTime: st.endDate ? formatTimeForPicker(st.endDate) : '05:00 PM',
               attachments: st.attachments || [],
             };
           }),
@@ -186,9 +348,9 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
           description: '',
           startDate: '',
           endDate: '',
-          startTime: '09:00',
-          endTime: '17:00',
-          subtasks: [{ title: "", description: "", startDate: '', startTime: '09:00', endDate: '', endTime: '17:00', attachments: [] }],
+          startTime: '09:00 AM',
+          endTime: '05:00 PM',
+          subtasks: [{ title: "", description: "", startDate: '', startTime: '09:00 AM', endDate: '', endTime: '05:00 PM', attachments: [] }],
         });
       }
     }
@@ -205,7 +367,6 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
     const taskEndDate = parseDate(data.endDate, data.endTime);
 
     if (!taskStartDate || !taskEndDate) return;
-
 
     const newSubtasks: Subtask[] = data.subtasks ? data.subtasks
       .filter(st => st.title && st.title.trim() !== '') // Only include subtasks with a title
@@ -270,7 +431,6 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
   const uncompletedSubtasksCount = taskToEdit
     ? taskToEdit.subtasks.filter((st, index) => {
         const formSubtask = subtasksFromForm?.[index];
-        // A subtask is uncompleted if it's not marked as completed AND it exists in the form with a title
         return !st.completed && formSubtask && formSubtask.title && formSubtask.title.trim() !== '';
       }).length
     : (subtasksFromForm || []).filter(st => st.title && st.title.trim() !== '').length;
@@ -361,11 +521,21 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                               name="startDate"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel>Ngày (DD-MM-YYYY)</FormLabel>
-                                  <FormControl>
-                                      <Input placeholder="31-12-2024" {...field} className="bg-primary/5"/>
-                                    </FormControl>
-                                  <FormMessage />
+                                    <FormLabel>Ngày</FormLabel>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                            <FormControl>
+                                                <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
+                                                    <Calendar className="mr-2 h-4 w-4" />
+                                                    {field.value || <span>Chọn ngày</span>}
+                                                </Button>
+                                            </FormControl>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0">
+                                            <DatePicker value={field.value} onChange={field.onChange} />
+                                        </PopoverContent>
+                                    </Popover>
+                                    <FormMessage />
                                 </FormItem>
                               )}
                             />
@@ -374,11 +544,21 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                               name="startTime"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel>Giờ</FormLabel>
-                                  <FormControl>
-                                      <Input type="time" {...field} className="bg-primary/5 time-input"/>
-                                    </FormControl>
-                                  <FormMessage />
+                                    <FormLabel>Giờ</FormLabel>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                            <FormControl>
+                                                <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
+                                                    <Clock className="mr-2 h-4 w-4" />
+                                                    {field.value}
+                                                </Button>
+                                            </FormControl>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0">
+                                            <TimePicker value={field.value} onChange={field.onChange} />
+                                        </PopoverContent>
+                                    </Popover>
+                                    <FormMessage />
                                 </FormItem>
                               )}
                             />
@@ -387,16 +567,26 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                       <div className="space-y-2">
                         <FormLabel>Kết thúc</FormLabel>
                         <div className="border p-3 rounded-md space-y-4">
-                            <FormField
+                           <FormField
                               control={form.control}
                               name="endDate"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel>Ngày (DD-MM-YYYY)</FormLabel>
-                                  <FormControl>
-                                      <Input placeholder="31-12-2024" {...field} className="bg-primary/5"/>
-                                    </FormControl>
-                                  <FormMessage />
+                                    <FormLabel>Ngày</FormLabel>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                            <FormControl>
+                                                <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
+                                                    <Calendar className="mr-2 h-4 w-4" />
+                                                    {field.value || <span>Chọn ngày</span>}
+                                                </Button>
+                                            </FormControl>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0">
+                                            <DatePicker value={field.value} onChange={field.onChange} />
+                                        </PopoverContent>
+                                    </Popover>
+                                    <FormMessage />
                                 </FormItem>
                               )}
                             />
@@ -405,11 +595,21 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                               name="endTime"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel>Giờ</FormLabel>
-                                  <FormControl>
-                                      <Input type="time" {...field} className="bg-primary/5 time-input"/>
-                                    </FormControl>
-                                  <FormMessage />
+                                    <FormLabel>Giờ</FormLabel>
+                                     <Popover>
+                                        <PopoverTrigger asChild>
+                                            <FormControl>
+                                                <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
+                                                    <Clock className="mr-2 h-4 w-4" />
+                                                    {field.value}
+                                                </Button>
+                                            </FormControl>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0">
+                                            <TimePicker value={field.value} onChange={field.onChange} />
+                                        </PopoverContent>
+                                    </Popover>
+                                    <FormMessage />
                                 </FormItem>
                               )}
                             />
@@ -521,19 +721,29 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                                 </FormItem>
                                             )}
                                         />
-                                        <div className="space-y-2">
+                                       <div className="space-y-2">
                                             <h4 className="text-xs font-medium text-muted-foreground">Bắt đầu</h4>
                                             <div className="grid grid-cols-[1fr_auto] gap-2 items-end">
                                               <FormField
                                                 control={form.control}
                                                 name={`subtasks.${index}.startDate`}
                                                 render={({ field }) => (
-                                                  <FormItem>
-                                                    <FormControl>
-                                                      <Input placeholder="DD-MM-YYYY" {...field} className="bg-primary/5" />
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                  </FormItem>
+                                                    <FormItem className="flex-1">
+                                                        <Popover>
+                                                            <PopoverTrigger asChild>
+                                                                <FormControl>
+                                                                    <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
+                                                                        <Calendar className="mr-2 h-4 w-4" />
+                                                                        {field.value || <span>Chọn ngày</span>}
+                                                                    </Button>
+                                                                </FormControl>
+                                                            </PopoverTrigger>
+                                                            <PopoverContent className="w-auto p-0">
+                                                                <DatePicker value={field.value} onChange={field.onChange} />
+                                                            </PopoverContent>
+                                                        </Popover>
+                                                        <FormMessage />
+                                                    </FormItem>
                                                 )}
                                               />
                                               <FormField
@@ -541,9 +751,19 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                                 name={`subtasks.${index}.startTime`}
                                                 render={({ field }) => (
                                                   <FormItem>
-                                                    <FormControl>
-                                                      <Input type="time" {...field} className="w-32 bg-primary/5 time-input" />
-                                                    </FormControl>
+                                                    <Popover>
+                                                        <PopoverTrigger asChild>
+                                                            <FormControl>
+                                                                <Button variant="outline" className={cn("w-32 justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
+                                                                    <Clock className="mr-2 h-4 w-4" />
+                                                                    {field.value}
+                                                                </Button>
+                                                            </FormControl>
+                                                        </PopoverTrigger>
+                                                        <PopoverContent className="w-auto p-0">
+                                                            <TimePicker value={field.value} onChange={field.onChange} />
+                                                        </PopoverContent>
+                                                    </Popover>
                                                     <FormMessage />
                                                   </FormItem>
                                                 )}
@@ -557,12 +777,22 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                                 control={form.control}
                                                 name={`subtasks.${index}.endDate`}
                                                 render={({ field }) => (
-                                                  <FormItem>
-                                                    <FormControl>
-                                                      <Input placeholder="DD-MM-YYYY" {...field} className="bg-primary/5" />
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                  </FormItem>
+                                                    <FormItem className="flex-1">
+                                                        <Popover>
+                                                            <PopoverTrigger asChild>
+                                                                <FormControl>
+                                                                    <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
+                                                                        <Calendar className="mr-2 h-4 w-4" />
+                                                                        {field.value || <span>Chọn ngày</span>}
+                                                                    </Button>
+                                                                </FormControl>
+                                                            </PopoverTrigger>
+                                                            <PopoverContent className="w-auto p-0">
+                                                                <DatePicker value={field.value} onChange={field.onChange} />
+                                                            </PopoverContent>
+                                                        </Popover>
+                                                        <FormMessage />
+                                                    </FormItem>
                                                 )}
                                               />
                                               <FormField
@@ -570,9 +800,19 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                                 name={`subtasks.${index}.endTime`}
                                                 render={({ field }) => (
                                                   <FormItem>
-                                                    <FormControl>
-                                                      <Input type="time" {...field} className="w-32 bg-primary/5 time-input" />
-                                                    </FormControl>
+                                                    <Popover>
+                                                        <PopoverTrigger asChild>
+                                                            <FormControl>
+                                                                <Button variant="outline" className={cn("w-32 justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
+                                                                    <Clock className="mr-2 h-4 w-4" />
+                                                                    {field.value}
+                                                                </Button>
+                                                            </FormControl>
+                                                        </PopoverTrigger>
+                                                        <PopoverContent className="w-auto p-0">
+                                                            <TimePicker value={field.value} onChange={field.onChange} />
+                                                        </PopoverContent>
+                                                    </Popover>
                                                     <FormMessage />
                                                   </FormItem>
                                                 )}
@@ -590,7 +830,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                         variant="outline"
                         size="sm"
                         className="mt-2"
-                        onClick={() => append({ title: "", description: "", startDate: '', startTime: '09:00', endDate: '', endTime: '17:00', attachments: [] })}
+                        onClick={() => append({ title: "", description: "", startDate: '', startTime: '09:00 AM', endDate: '', endTime: '05:00 PM', attachments: [] })}
                       >
                         <Plus className="mr-2 h-4 w-4" />
                         Thêm Công việc
@@ -626,3 +866,6 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
 
     
 
+
+
+    
