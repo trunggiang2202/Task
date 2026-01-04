@@ -729,14 +729,16 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                                 </FormItem>
                                             )}
                                         />
-                                       <div className="space-y-2">
+                                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                          <div className="space-y-2">
                                             <h4 className="text-xs font-medium text-muted-foreground">Bắt đầu</h4>
-                                            <div className="grid grid-cols-[1fr_auto] gap-2 items-end">
+                                            <div className="border p-3 rounded-md space-y-4">
                                               <FormField
                                                 control={form.control}
                                                 name={`subtasks.${index}.startDate`}
                                                 render={({ field }) => (
-                                                    <FormItem className="flex-1">
+                                                    <FormItem>
+                                                      <FormLabel>Ngày</FormLabel>
                                                         <Popover>
                                                             <PopoverTrigger asChild>
                                                                 <FormControl>
@@ -759,10 +761,11 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                                 name={`subtasks.${index}.startTime`}
                                                 render={({ field }) => (
                                                   <FormItem>
+                                                    <FormLabel>Giờ</FormLabel>
                                                     <Popover>
                                                         <PopoverTrigger asChild>
                                                             <FormControl>
-                                                                <Button variant="outline" className={cn("w-32 justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
+                                                                <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
                                                                     <Clock className="mr-2 h-4 w-4" />
                                                                     {field.value || <span>Chọn giờ</span>}
                                                                 </Button>
@@ -780,12 +783,13 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                           </div>
                                           <div className="space-y-2">
                                             <h4 className="text-xs font-medium text-muted-foreground">Kết thúc</h4>
-                                            <div className="grid grid-cols-[1fr_auto] gap-2 items-end">
+                                            <div className="border p-3 rounded-md space-y-4">
                                               <FormField
                                                 control={form.control}
                                                 name={`subtasks.${index}.endDate`}
                                                 render={({ field }) => (
-                                                    <FormItem className="flex-1">
+                                                    <FormItem>
+                                                        <FormLabel>Ngày</FormLabel>
                                                         <Popover>
                                                             <PopoverTrigger asChild>
                                                                 <FormControl>
@@ -808,10 +812,11 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                                 name={`subtasks.${index}.endTime`}
                                                 render={({ field }) => (
                                                   <FormItem>
+                                                      <FormLabel>Giờ</FormLabel>
                                                     <Popover>
                                                         <PopoverTrigger asChild>
                                                             <FormControl>
-                                                                <Button variant="outline" className={cn("w-32 justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
+                                                                <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
                                                                     <Clock className="mr-2 h-4 w-4" />
                                                                     {field.value || <span>Chọn giờ</span>}
                                                                 </Button>
@@ -827,6 +832,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                               />
                                             </div>
                                           </div>
+                                        </div>
                                       </div>
                                     </AccordionContent>
                                   </AccordionItem>
@@ -875,6 +881,8 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
     
 
 
+
+    
 
     
 
