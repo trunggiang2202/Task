@@ -743,7 +743,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                                             <Popover>
                                                                 <PopoverTrigger asChild>
                                                                     <FormControl>
-                                                                        <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
+                                                                        <Button variant="outline" className={cn("w-full justify-center text-center font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
                                                                             {field.value || <span>Chọn ngày</span>}
                                                                         </Button>
                                                                     </FormControl>
@@ -765,7 +765,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                                         <Popover>
                                                             <PopoverTrigger asChild>
                                                                 <FormControl>
-                                                                    <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
+                                                                    <Button variant="outline" className={cn("w-full justify-center text-center font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
                                                                         {field.value || <span>Chọn giờ</span>}
                                                                     </Button>
                                                                 </FormControl>
@@ -794,7 +794,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                                             <Popover>
                                                                 <PopoverTrigger asChild>
                                                                     <FormControl>
-                                                                        <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
+                                                                        <Button variant="outline" className={cn("w-full justify-center text-center font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
                                                                             {field.value || <span>Chọn ngày</span>}
                                                                         </Button>
                                                                     </FormControl>
@@ -816,7 +816,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                                         <Popover>
                                                             <PopoverTrigger asChild>
                                                                 <FormControl>
-                                                                    <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
+                                                                    <Button variant="outline" className={cn("w-full justify-center text-center font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
                                                                         {field.value || <span>Chọn giờ</span>}
                                                                     </Button>
                                                                 </FormControl>
@@ -879,3 +879,4 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
     
 
     
+
