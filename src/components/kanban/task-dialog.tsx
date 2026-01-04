@@ -156,7 +156,7 @@ const DatePicker = ({ value, onChange }: { value: string; onChange: (value: stri
                 <div ref={monthRef} className="p-2">
                     {months.map((m) => (
                         <Button key={m} variant={m === month ? 'default' : 'ghost'} className="w-full justify-center" data-month={m} onClick={() => handleSelect({ month: m })}>
-                            Tháng {m}
+                            {m}
                         </Button>
                     ))}
                 </div>
@@ -883,3 +883,5 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
     </Dialog>
   );
 }
+
+    
