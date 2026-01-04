@@ -30,25 +30,33 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 
 // Time Picker Component
 const TimePicker = ({ value, onChange }: { value: string; onChange: (value: string) => void }) => {
-  const [hour, min, period] = value.split(/:| /);
+  const [hour, min, period] = value ? value.split(/:| /) : ['','',''];
   const hourRef = useRef<HTMLDivElement>(null);
   const minRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Scroll to the selected hour
-    const selectedHourEl = hourRef.current?.querySelector(`[data-hour="${hour}"]`);
-    if (selectedHourEl) {
-      selectedHourEl.scrollIntoView({ block: 'center' });
+    if(hour && hourRef.current) {
+        const selectedHourEl = hourRef.current?.querySelector(`[data-hour="${hour}"]`);
+        if (selectedHourEl) {
+          selectedHourEl.scrollIntoView({ block: 'center' });
+        }
     }
     // Scroll to the selected minute
-    const selectedMinEl = minRef.current?.querySelector(`[data-minute="${min}"]`);
-    if (selectedMinEl) {
-      selectedMinEl.scrollIntoView({ block: 'center' });
+    if(min && minRef.current) {
+        const selectedMinEl = minRef.current?.querySelector(`[data-minute="${min}"]`);
+        if (selectedMinEl) {
+          selectedMinEl.scrollIntoView({ block: 'center' });
+        }
     }
   }, [value, hour, min]);
 
   const hours = Array.from({ length: 12 }, (_, i) => (i + 1).toString().padStart(2, '0'));
   const minutes = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
+
+  const currentHour = hour || '09';
+  const currentMin = min || '00';
+  const currentPeriod = period || 'AM';
 
   return (
     <div className="flex items-center gap-2">
@@ -57,10 +65,10 @@ const TimePicker = ({ value, onChange }: { value: string; onChange: (value: stri
           {hours.map((h) => (
             <Button
               key={h}
-              variant={h === hour ? 'default' : 'ghost'}
+              variant={h === currentHour ? 'default' : 'ghost'}
               className="w-full justify-center"
               data-hour={h}
-              onClick={() => onChange(`${h}:${min} ${period}`)}
+              onClick={() => onChange(`${h}:${currentMin} ${currentPeriod}`)}
             >
               {h}
             </Button>
@@ -72,10 +80,10 @@ const TimePicker = ({ value, onChange }: { value: string; onChange: (value: stri
           {minutes.map((m) => (
             <Button
               key={m}
-              variant={m === min ? 'default' : 'ghost'}
+              variant={m === currentMin ? 'default' : 'ghost'}
               className="w-full justify-center"
               data-minute={m}
-              onClick={() => onChange(`${hour}:${m} ${period}`)}
+              onClick={() => onChange(`${currentHour}:${m} ${currentPeriod}`)}
             >
               {m}
             </Button>
@@ -84,16 +92,16 @@ const TimePicker = ({ value, onChange }: { value: string; onChange: (value: stri
       </ScrollArea>
       <div className="flex flex-col gap-2">
         <Button
-          variant={period === 'AM' ? 'default' : 'ghost'}
+          variant={currentPeriod === 'AM' ? 'default' : 'ghost'}
           className="w-full"
-          onClick={() => onChange(`${hour}:${min} AM`)}
+          onClick={() => onChange(`${currentHour}:${currentMin} AM`)}
         >
           SA
         </Button>
         <Button
-          variant={period === 'PM' ? 'default' : 'ghost'}
+          variant={currentPeriod === 'PM' ? 'default' : 'ghost'}
           className="w-full"
-          onClick={() => onChange(`${hour}:${min} PM`)}
+          onClick={() => onChange(`${currentHour}:${currentMin} PM`)}
         >
           CH
         </Button>
@@ -218,9 +226,9 @@ const taskSchema = z.object({
   title: z.string().min(3, 'Nhiệm vụ phải có ít nhất 3 ký tự.'),
   description: z.string().optional(),
   startDate: z.string().regex(/^\d{2}-\d{2}-\d{4}$/, "Định dạng ngày phải là DD-MM-YYYY"),
-  startTime: z.string(),
+  startTime: z.string().regex(/^(0[1-9]|1[0-2]):[0-5][0-9] (AM|PM)$/, "Định dạng giờ phải là HH:MM AM/PM"),
   endDate: z.string().regex(/^\d{2}-\d{2}-\d{4}$/, "Định dạng ngày phải là DD-MM-YYYY"),
-  endTime: z.string(),
+  endTime: z.string().regex(/^(0[1-9]|1[0-2]):[0-5][0-9] (AM|PM)$/, "Định dạng giờ phải là HH:MM AM/PM"),
   subtasks: z.array(subtaskSchema).optional(),
 }).refine(data => {
     const startDateTime = parseDateTime(data.startDate, data.startTime);
@@ -306,8 +314,8 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
       description: '',
       startDate: '',
       endDate: '',
-      startTime: '09:00 AM',
-      endTime: '05:00 PM',
+      startTime: '',
+      endTime: '',
       subtasks: [],
     },
     mode: 'onChange', // Validate on change to disable/enable button
@@ -335,9 +343,9 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
               title: st.title,
               description: st.description || '',
               startDate: st.startDate ? formatDateForPicker(st.startDate) : '',
-              startTime: st.startDate ? formatTimeForPicker(st.startDate) : '09:00 AM',
+              startTime: st.startDate ? formatTimeForPicker(st.startDate) : '',
               endDate: st.endDate ? formatDateForPicker(st.endDate) : '',
-              endTime: st.endDate ? formatTimeForPicker(st.endDate) : '05:00 PM',
+              endTime: st.endDate ? formatTimeForPicker(st.endDate) : '',
               attachments: st.attachments || [],
             };
           }),
@@ -348,9 +356,9 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
           description: '',
           startDate: '',
           endDate: '',
-          startTime: '09:00 AM',
-          endTime: '05:00 PM',
-          subtasks: [{ title: "", description: "", startDate: '', startTime: '09:00 AM', endDate: '', endTime: '05:00 PM', attachments: [] }],
+          startTime: '',
+          endTime: '',
+          subtasks: [{ title: "", description: "", startDate: '', startTime: '', endDate: '', endTime: '', attachments: [] }],
         });
       }
     }
@@ -550,7 +558,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                             <FormControl>
                                                 <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
                                                     <Clock className="mr-2 h-4 w-4" />
-                                                    {field.value}
+                                                    {field.value || <span>Chọn giờ</span>}
                                                 </Button>
                                             </FormControl>
                                         </PopoverTrigger>
@@ -601,7 +609,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                             <FormControl>
                                                 <Button variant="outline" className={cn("w-full justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
                                                     <Clock className="mr-2 h-4 w-4" />
-                                                    {field.value}
+                                                    {field.value || <span>Chọn giờ</span>}
                                                 </Button>
                                             </FormControl>
                                         </PopoverTrigger>
@@ -756,7 +764,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                                             <FormControl>
                                                                 <Button variant="outline" className={cn("w-32 justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
                                                                     <Clock className="mr-2 h-4 w-4" />
-                                                                    {field.value}
+                                                                    {field.value || <span>Chọn giờ</span>}
                                                                 </Button>
                                                             </FormControl>
                                                         </PopoverTrigger>
@@ -805,7 +813,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                                             <FormControl>
                                                                 <Button variant="outline" className={cn("w-32 justify-start text-left font-normal bg-primary/5", !field.value && "text-muted-foreground")}>
                                                                     <Clock className="mr-2 h-4 w-4" />
-                                                                    {field.value}
+                                                                    {field.value || <span>Chọn giờ</span>}
                                                                 </Button>
                                                             </FormControl>
                                                         </PopoverTrigger>
@@ -830,7 +838,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                         variant="outline"
                         size="sm"
                         className="mt-2"
-                        onClick={() => append({ title: "", description: "", startDate: '', startTime: '09:00 AM', endDate: '', endTime: '05:00 PM', attachments: [] })}
+                        onClick={() => append({ title: "", description: "", startDate: '', startTime: '', endDate: '', endTime: '', attachments: [] })}
                       >
                         <Plus className="mr-2 h-4 w-4" />
                         Thêm Công việc
@@ -867,5 +875,7 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
     
 
 
+
+    
 
     
