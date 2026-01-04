@@ -19,35 +19,68 @@ import { WeekView } from '@/components/sidebar/week-view';
 
 type FilterType = 'all' | 'today' | 'week';
 
-export default function Home() {
-  const [tasks, setTasks] = useState<Task[]>(() => initialTasks.map(t => {
-    const task: Task = {...t, createdAt: new Date(t.createdAt) };
+const parseTasksWithDates = (tasksToParse: any[]): Task[] => {
+  return tasksToParse.map(t => {
+    const task: Task = { ...t, createdAt: new Date(t.createdAt) };
     if (t.startDate) task.startDate = new Date(t.startDate);
     if (t.endDate) task.endDate = new Date(t.endDate);
-    task.subtasks = t.subtasks.map(st => {
-        const subtask = {...st};
-        if (st.startDate) subtask.startDate = new Date(st.startDate);
-        if (st.endDate) subtask.endDate = new Date(st.endDate);
-        return subtask;
+    task.subtasks = t.subtasks.map((st: any) => {
+      const subtask = { ...st };
+      if (st.startDate) subtask.startDate = new Date(st.startDate);
+      if (st.endDate) subtask.endDate = new Date(st.endDate);
+      return subtask;
     });
     return task;
-  }));
+  });
+};
+
+
+export default function Home() {
+  const [tasks, setTasks] = useState<Task[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [taskToEdit, setTaskToEdit] = useState<Task | undefined>(undefined);
   const [activeFilter, setActiveFilter] = useState<FilterType>('all');
-  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(tasks[0]?.id || null);
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [showWelcomeDialog, setShowWelcomeDialog] = useState(false);
   const [selectedDay, setSelectedDay] = useState<Date>(new Date());
   const [currentDate, setCurrentDate] = useState(new Date());
   const [loadingDots, setLoadingDots] = useState('');
+  const [isDataLoaded, setIsDataLoaded] = useState(false);
+
 
   useEffect(() => {
+    try {
+      const savedTasks = localStorage.getItem('tasks');
+      if (savedTasks) {
+        setTasks(parseTasksWithDates(JSON.parse(savedTasks)));
+      } else {
+        setTasks(parseTasksWithDates(initialTasks));
+      }
+    } catch (error) {
+      console.error("Failed to load tasks from localStorage", error);
+      setTasks(parseTasksWithDates(initialTasks));
+    }
+    setIsDataLoaded(true);
+
     const hasSeenWelcome = localStorage.getItem('hasSeenWelcomeDialog');
     if (!hasSeenWelcome) {
       setShowWelcomeDialog(true);
       localStorage.setItem('hasSeenWelcomeDialog', 'true');
     }
   }, []);
+
+  useEffect(() => {
+    if (isDataLoaded) {
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+  }, [tasks, isDataLoaded]);
+
+  useEffect(() => {
+    if (isDataLoaded && !selectedTaskId && tasks.length > 0) {
+      setSelectedTaskId(tasks[0].id);
+    }
+  }, [isDataLoaded, tasks, selectedTaskId]);
+
 
   useEffect(() => {
     let dotCount = 0;
@@ -70,22 +103,24 @@ export default function Home() {
   };
 
   const handleSubmitTask = (taskData: Task) => {
+    let newTasks;
     if (taskToEdit) {
       // Update existing task
-      setTasks(prevTasks =>
-        prevTasks.map(task => (task.id === taskData.id ? taskData : task))
-      );
+      newTasks = tasks.map(task => (task.id === taskData.id ? taskData : task));
     } else {
       // Add new task
-      setTasks(prevTasks => [taskData, ...prevTasks]);
+      newTasks = [taskData, ...tasks];
     }
+    setTasks(newTasks);
+    setSelectedTaskId(taskData.id); // Select the new/edited task
     handleCloseDialog();
   };
   
   const deleteTask = (taskId: string) => {
-    setTasks(prevTasks => prevTasks.filter(task => task.id !== taskId));
+    const newTasks = tasks.filter(task => task.id !== taskId);
+    setTasks(newTasks);
     if (selectedTaskId === taskId) {
-      setSelectedTaskId(null);
+      setSelectedTaskId(newTasks.length > 0 ? newTasks[0].id : null);
     }
   };
 
