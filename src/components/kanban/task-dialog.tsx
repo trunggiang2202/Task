@@ -352,10 +352,10 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                         </FormItem>
                       )}
                     />
-                    <div className="space-y-2">
-                      <FormLabel>Bắt đầu</FormLabel>
-                      <div className="border p-3 rounded-md">
-                          <div className="grid grid-cols-[1fr_auto] gap-2 items-end">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <FormLabel>Bắt đầu</FormLabel>
+                        <div className="border p-3 rounded-md space-y-4">
                             <FormField
                               control={form.control}
                               name="startDate"
@@ -376,19 +376,17 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                 <FormItem>
                                   <FormLabel>Giờ</FormLabel>
                                   <FormControl>
-                                      <Input type="time" {...field} className="w-32 bg-primary/5 time-input"/>
+                                      <Input type="time" {...field} className="bg-primary/5 time-input"/>
                                     </FormControl>
                                   <FormMessage />
                                 </FormItem>
                               )}
                             />
-                          </div>
+                        </div>
                       </div>
-                    </div>
-                    <div className="space-y-2">
-                      <FormLabel>Kết thúc</FormLabel>
-                      <div className="border p-3 rounded-md">
-                          <div className="grid grid-cols-[1fr_auto] gap-2 items-end">
+                      <div className="space-y-2">
+                        <FormLabel>Kết thúc</FormLabel>
+                        <div className="border p-3 rounded-md space-y-4">
                             <FormField
                               control={form.control}
                               name="endDate"
@@ -409,13 +407,13 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
                                 <FormItem>
                                   <FormLabel>Giờ</FormLabel>
                                   <FormControl>
-                                      <Input type="time" {...field} className="w-32 bg-primary/5 time-input"/>
+                                      <Input type="time" {...field} className="bg-primary/5 time-input"/>
                                     </FormControl>
                                   <FormMessage />
                                 </FormItem>
                               )}
                             />
-                          </div>
+                        </div>
                       </div>
                     </div>
                   </Form>
@@ -627,3 +625,4 @@ export function TaskDialog({ isOpen, onOpenChange, onSubmit, taskToEdit }: TaskD
     
 
     
+
